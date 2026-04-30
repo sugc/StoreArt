@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "WebSearch",
+      "Bash(xcodebuild -project StoreArt.xcodeproj -scheme StoreArt -destination \"platform=macOS\" build)",
+      "Bash(git add *)"
+    ]
+  }
+}

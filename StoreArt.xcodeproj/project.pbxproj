@@ -1,0 +1,466 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		AA0000000000000000020001 /* main.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000010001 /* main.swift */; };
+		AA0000000000000000020002 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000010002 /* AppDelegate.swift */; };
+		AA0000000000000000020003 /* StoreSize.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000010005 /* StoreSize.swift */; };
+		AA0000000000000000020004 /* CanvasElement.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000010006 /* CanvasElement.swift */; };
+		AA0000000000000000020005 /* TextElement.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000010007 /* TextElement.swift */; };
+		AA0000000000000000020006 /* ImageElement.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000010008 /* ImageElement.swift */; };
+		AA0000000000000000020007 /* DeviceFrameElement.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000010009 /* DeviceFrameElement.swift */; };
+		AA0000000000000000020008 /* Canvas.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000001000A /* Canvas.swift */; };
+		AA0000000000000000020009 /* Template.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000001000B /* Template.swift */; };
+		AA000000000000000002000A /* Frame2DRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000001000C /* Frame2DRenderer.swift */; };
+		AA000000000000000002000B /* Frame3DRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000001000D /* Frame3DRenderer.swift */; };
+		AA000000000000000002000C /* CanvasRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000001000E /* CanvasRenderer.swift */; };
+		AA000000000000000002000D /* MainWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000001000F /* MainWindowController.swift */; };
+		AA000000000000000002000E /* MainSplitViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000010010 /* MainSplitViewController.swift */; };
+		AA000000000000000002000F /* CanvasView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000010011 /* CanvasView.swift */; };
+		AA0000000000000000020010 /* ElementHandleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000010012 /* ElementHandleView.swift */; };
+		AA0000000000000000020011 /* SidebarViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000010013 /* SidebarViewController.swift */; };
+		AA0000000000000000020012 /* InspectorViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000010014 /* InspectorViewController.swift */; };
+		AA0000000000000000020013 /* CanvasController.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000010015 /* CanvasController.swift */; };
+		AA0000000000000000020014 /* TemplateController.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000010016 /* TemplateController.swift */; };
+		AA0000000000000000020015 /* ExportController.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000010017 /* ExportController.swift */; };
+		AA0000000000000000020016 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000010004 /* Assets.xcassets */; };
+		AA0000000000000000020017 /* sample_template.json in Resources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000010018 /* sample_template.json */; };
+		AA0000000000000000020018 /* Cocoa.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AA000000000000000001001A /* Cocoa.framework */; };
+		AA0000000000000000020019 /* SceneKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AA000000000000000001001B /* SceneKit.framework */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		AA0000000000000000010001 /* main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
+		AA0000000000000000010002 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		AA0000000000000000010003 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		AA0000000000000000010004 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		AA0000000000000000010005 /* StoreSize.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreSize.swift; sourceTree = "<group>"; };
+		AA0000000000000000010006 /* CanvasElement.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CanvasElement.swift; sourceTree = "<group>"; };
+		AA0000000000000000010007 /* TextElement.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TextElement.swift; sourceTree = "<group>"; };
+		AA0000000000000000010008 /* ImageElement.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageElement.swift; sourceTree = "<group>"; };
+		AA0000000000000000010009 /* DeviceFrameElement.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceFrameElement.swift; sourceTree = "<group>"; };
+		AA000000000000000001000A /* Canvas.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Canvas.swift; sourceTree = "<group>"; };
+		AA000000000000000001000B /* Template.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Template.swift; sourceTree = "<group>"; };
+		AA000000000000000001000C /* Frame2DRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Frame2DRenderer.swift; sourceTree = "<group>"; };
+		AA000000000000000001000D /* Frame3DRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Frame3DRenderer.swift; sourceTree = "<group>"; };
+		AA000000000000000001000E /* CanvasRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CanvasRenderer.swift; sourceTree = "<group>"; };
+		AA000000000000000001000F /* MainWindowController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainWindowController.swift; sourceTree = "<group>"; };
+		AA0000000000000000010010 /* MainSplitViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainSplitViewController.swift; sourceTree = "<group>"; };
+		AA0000000000000000010011 /* CanvasView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CanvasView.swift; sourceTree = "<group>"; };
+		AA0000000000000000010012 /* ElementHandleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ElementHandleView.swift; sourceTree = "<group>"; };
+		AA0000000000000000010013 /* SidebarViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidebarViewController.swift; sourceTree = "<group>"; };
+		AA0000000000000000010014 /* InspectorViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InspectorViewController.swift; sourceTree = "<group>"; };
+		AA0000000000000000010015 /* CanvasController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CanvasController.swift; sourceTree = "<group>"; };
+		AA0000000000000000010016 /* TemplateController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TemplateController.swift; sourceTree = "<group>"; };
+		AA0000000000000000010017 /* ExportController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExportController.swift; sourceTree = "<group>"; };
+		AA0000000000000000010018 /* sample_template.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = sample_template.json; sourceTree = "<group>"; };
+		AA0000000000000000010019 /* StoreArt.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = StoreArt.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		AA000000000000000001001A /* Cocoa.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Cocoa.framework; path = System/Library/Frameworks/Cocoa.framework; sourceTree = SDKROOT; };
+		AA000000000000000001001B /* SceneKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SceneKit.framework; path = System/Library/Frameworks/SceneKit.framework; sourceTree = SDKROOT; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		AA0000000000000000040002 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AA0000000000000000020018 /* Cocoa.framework in Frameworks */,
+				AA0000000000000000020019 /* SceneKit.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		AA0000000000000000030001 /* root */ = {
+			isa = PBXGroup;
+			children = (
+				AA0000000000000000030002 /* StoreArt */,
+				AA0000000000000000030009 /* Frameworks */,
+				AA0000000000000000030008 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		AA0000000000000000030002 /* StoreArt */ = {
+			isa = PBXGroup;
+			children = (
+				AA0000000000000000010001 /* main.swift */,
+				AA0000000000000000010002 /* AppDelegate.swift */,
+				AA0000000000000000010003 /* Info.plist */,
+				AA0000000000000000010004 /* Assets.xcassets */,
+				AA0000000000000000030003 /* Models */,
+				AA0000000000000000030004 /* Renderers */,
+				AA0000000000000000030005 /* Views */,
+				AA0000000000000000030006 /* Controllers */,
+				AA0000000000000000030007 /* Templates */,
+			);
+			path = StoreArt;
+			sourceTree = "<group>";
+		};
+		AA0000000000000000030003 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				AA0000000000000000010005 /* StoreSize.swift */,
+				AA0000000000000000010006 /* CanvasElement.swift */,
+				AA0000000000000000010007 /* TextElement.swift */,
+				AA0000000000000000010008 /* ImageElement.swift */,
+				AA0000000000000000010009 /* DeviceFrameElement.swift */,
+				AA000000000000000001000A /* Canvas.swift */,
+				AA000000000000000001000B /* Template.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		AA0000000000000000030004 /* Renderers */ = {
+			isa = PBXGroup;
+			children = (
+				AA000000000000000001000C /* Frame2DRenderer.swift */,
+				AA000000000000000001000D /* Frame3DRenderer.swift */,
+				AA000000000000000001000E /* CanvasRenderer.swift */,
+			);
+			path = Renderers;
+			sourceTree = "<group>";
+		};
+		AA0000000000000000030005 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				AA000000000000000001000F /* MainWindowController.swift */,
+				AA0000000000000000010010 /* MainSplitViewController.swift */,
+				AA0000000000000000010011 /* CanvasView.swift */,
+				AA0000000000000000010012 /* ElementHandleView.swift */,
+				AA0000000000000000010013 /* SidebarViewController.swift */,
+				AA0000000000000000010014 /* InspectorViewController.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		AA0000000000000000030006 /* Controllers */ = {
+			isa = PBXGroup;
+			children = (
+				AA0000000000000000010015 /* CanvasController.swift */,
+				AA0000000000000000010016 /* TemplateController.swift */,
+				AA0000000000000000010017 /* ExportController.swift */,
+			);
+			path = Controllers;
+			sourceTree = "<group>";
+		};
+		AA0000000000000000030007 /* Templates */ = {
+			isa = PBXGroup;
+			children = (
+				AA0000000000000000010018 /* sample_template.json */,
+			);
+			path = Templates;
+			sourceTree = "<group>";
+		};
+		AA0000000000000000030008 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				AA0000000000000000010019 /* StoreArt.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		AA0000000000000000030009 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				AA000000000000000001001A /* Cocoa.framework */,
+				AA000000000000000001001B /* SceneKit.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		AA0000000000000000070002 /* StoreArt */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AA0000000000000000060002 /* Build configuration list for PBXNativeTarget "StoreArt" */;
+			buildPhases = (
+				AA0000000000000000040001 /* Sources */,
+				AA0000000000000000040002 /* Frameworks */,
+				AA0000000000000000040003 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = StoreArt;
+			productName = StoreArt;
+			productReference = AA0000000000000000010019 /* StoreArt.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		AA0000000000000000070001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1500;
+				LastUpgradeCheck = 1500;
+				TargetAttributes = {
+					AA0000000000000000070002 = {
+						CreatedOnToolsVersion = 15.0;
+					};
+				};
+			};
+			buildConfigurationList = AA0000000000000000060001 /* Build configuration list for PBXProject "StoreArt" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = zh_CN;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				zh_CN,
+				Base,
+			);
+			mainGroup = AA0000000000000000030001;
+			productRefGroup = AA0000000000000000030008 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				AA0000000000000000070002 /* StoreArt */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		AA0000000000000000040003 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AA0000000000000000020016 /* Assets.xcassets in Resources */,
+				AA0000000000000000020017 /* sample_template.json in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		AA0000000000000000040001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AA0000000000000000020001 /* main.swift in Sources */,
+				AA0000000000000000020002 /* AppDelegate.swift in Sources */,
+				AA0000000000000000020003 /* StoreSize.swift in Sources */,
+				AA0000000000000000020004 /* CanvasElement.swift in Sources */,
+				AA0000000000000000020005 /* TextElement.swift in Sources */,
+				AA0000000000000000020006 /* ImageElement.swift in Sources */,
+				AA0000000000000000020007 /* DeviceFrameElement.swift in Sources */,
+				AA0000000000000000020008 /* Canvas.swift in Sources */,
+				AA0000000000000000020009 /* Template.swift in Sources */,
+				AA000000000000000002000A /* Frame2DRenderer.swift in Sources */,
+				AA000000000000000002000B /* Frame3DRenderer.swift in Sources */,
+				AA000000000000000002000C /* CanvasRenderer.swift in Sources */,
+				AA000000000000000002000D /* MainWindowController.swift in Sources */,
+				AA000000000000000002000E /* MainSplitViewController.swift in Sources */,
+				AA000000000000000002000F /* CanvasView.swift in Sources */,
+				AA0000000000000000020010 /* ElementHandleView.swift in Sources */,
+				AA0000000000000000020011 /* SidebarViewController.swift in Sources */,
+				AA0000000000000000020012 /* InspectorViewController.swift in Sources */,
+				AA0000000000000000020013 /* CanvasController.swift in Sources */,
+				AA0000000000000000020014 /* TemplateController.swift in Sources */,
+				AA0000000000000000020015 /* ExportController.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		AA0000000000000000050001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_CYCLE = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		AA0000000000000000050002 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_CYCLE = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				MTL_FAST_MATH = YES;
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+			};
+			name = Release;
+		};
+		AA0000000000000000050003 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = "";
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = StoreArt/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.storeart.app;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		AA0000000000000000050004 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = "";
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = StoreArt/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.storeart.app;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		AA0000000000000000060001 /* Build configuration list for PBXProject "StoreArt" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AA0000000000000000050001 /* Debug */,
+				AA0000000000000000050002 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		AA0000000000000000060002 /* Build configuration list for PBXNativeTarget "StoreArt" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AA0000000000000000050003 /* Debug */,
+				AA0000000000000000050004 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+	};
+	rootObject = AA0000000000000000070001 /* Project object */;
+}

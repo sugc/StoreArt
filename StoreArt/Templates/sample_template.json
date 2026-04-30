@@ -1,0 +1,173 @@
+{
+  "id" : "A1B2C3D4-E5F6-7890-ABCD-EF1234567890",
+  "name" : "蓝色科技风",
+  "version" : "1.0",
+  "description" : "简洁蓝色渐变背景，适合科技类 App",
+  "thumbnailPath" : null,
+  "targetSizes" : ["iphone67", "iphone65", "androidPhone"],
+  "canvases" : [
+    {
+      "id" : "B1C2D3E4-F5A6-7890-BCDE-F12345678901",
+      "storeSize" : "iphone67",
+      "background" : {
+        "type" : "gradient",
+        "colorHex" : "#1A73E8",
+        "gradientStops" : [
+          { "colorHex" : "#1A73E8", "location" : 0.0 },
+          { "colorHex" : "#0D47A1", "location" : 1.0 }
+        ],
+        "gradientAngle" : 135,
+        "imagePath" : "",
+        "imageContentMode" : "fill"
+      },
+      "elements" : [
+        {
+          "id" : "C1D2E3F4-A5B6-7890-CDEF-123456789012",
+          "type" : "deviceFrame",
+          "frame" : { "x" : 0.08, "y" : 0.10, "width" : 0.84, "height" : 0.68 },
+          "rotation" : 0.0,
+          "opacity" : 1.0,
+          "zIndex" : 1,
+          "frameStyle" : "perspective3D",
+          "deviceModel" : "iphone15ProMax",
+          "frameColor" : "black",
+          "screenImagePath" : null,
+          "tiltAngle" : 12.0,
+          "elevationAngle" : 8.0,
+          "showReflection" : true,
+          "showShadow" : true
+        },
+        {
+          "id" : "D1E2F3A4-B5C6-7890-DEF0-234567890123",
+          "type" : "text",
+          "frame" : { "x" : 0.05, "y" : 0.82, "width" : 0.90, "height" : 0.08 },
+          "rotation" : 0.0,
+          "opacity" : 1.0,
+          "zIndex" : 2,
+          "text" : "您的应用标题",
+          "fontName" : "PingFangSC-Semibold",
+          "fontSize" : 0.040,
+          "colorHex" : "#FFFFFF",
+          "alignment" : "center",
+          "bold" : false,
+          "italic" : false,
+          "lineSpacing" : 0.0
+        },
+        {
+          "id" : "E1F2A3B4-C5D6-7890-EF01-345678901234",
+          "type" : "text",
+          "frame" : { "x" : 0.05, "y" : 0.91, "width" : 0.90, "height" : 0.06 },
+          "rotation" : 0.0,
+          "opacity" : 0.8,
+          "zIndex" : 3,
+          "text" : "副标题描述文案",
+          "fontName" : "PingFangSC-Regular",
+          "fontSize" : 0.025,
+          "colorHex" : "#FFFFFF",
+          "alignment" : "center",
+          "bold" : false,
+          "italic" : false,
+          "lineSpacing" : 0.0
+        }
+      ]
+    },
+    {
+      "id" : "F1A2B3C4-D5E6-7890-F012-456789012345",
+      "storeSize" : "iphone65",
+      "background" : {
+        "type" : "gradient",
+        "colorHex" : "#1A73E8",
+        "gradientStops" : [
+          { "colorHex" : "#1A73E8", "location" : 0.0 },
+          { "colorHex" : "#0D47A1", "location" : 1.0 }
+        ],
+        "gradientAngle" : 135,
+        "imagePath" : "",
+        "imageContentMode" : "fill"
+      },
+      "elements" : [
+        {
+          "id" : "A2B3C4D5-E6F7-8901-ABCD-567890123456",
+          "type" : "deviceFrame",
+          "frame" : { "x" : 0.08, "y" : 0.10, "width" : 0.84, "height" : 0.68 },
+          "rotation" : 0.0,
+          "opacity" : 1.0,
+          "zIndex" : 1,
+          "frameStyle" : "perspective3D",
+          "deviceModel" : "iphone15ProMax",
+          "frameColor" : "black",
+          "screenImagePath" : null,
+          "tiltAngle" : 12.0,
+          "elevationAngle" : 8.0,
+          "showReflection" : true,
+          "showShadow" : true
+        },
+        {
+          "id" : "B2C3D4E5-F6A7-8901-BCDE-678901234567",
+          "type" : "text",
+          "frame" : { "x" : 0.05, "y" : 0.82, "width" : 0.90, "height" : 0.08 },
+          "rotation" : 0.0,
+          "opacity" : 1.0,
+          "zIndex" : 2,
+          "text" : "您的应用标题",
+          "fontName" : "PingFangSC-Semibold",
+          "fontSize" : 0.040,
+          "colorHex" : "#FFFFFF",
+          "alignment" : "center",
+          "bold" : false,
+          "italic" : false,
+          "lineSpacing" : 0.0
+        }
+      ]
+    },
+    {
+      "id" : "C2D3E4F5-A6B7-8901-CDEF-789012345678",
+      "storeSize" : "androidPhone",
+      "background" : {
+        "type" : "gradient",
+        "colorHex" : "#1A73E8",
+        "gradientStops" : [
+          { "colorHex" : "#4285F4", "location" : 0.0 },
+          { "colorHex" : "#1A73E8", "location" : 1.0 }
+        ],
+        "gradientAngle" : 135,
+        "imagePath" : "",
+        "imageContentMode" : "fill"
+      },
+      "elements" : [
+        {
+          "id" : "D2E3F4A5-B6C7-8901-DEF0-890123456789",
+          "type" : "deviceFrame",
+          "frame" : { "x" : 0.08, "y" : 0.10, "width" : 0.84, "height" : 0.68 },
+          "rotation" : 0.0,
+          "opacity" : 1.0,
+          "zIndex" : 1,
+          "frameStyle" : "perspective3D",
+          "deviceModel" : "pixel8Pro",
+          "frameColor" : "black",
+          "screenImagePath" : null,
+          "tiltAngle" : 12.0,
+          "elevationAngle" : 8.0,
+          "showReflection" : true,
+          "showShadow" : true
+        },
+        {
+          "id" : "E2F3A4B5-C6D7-8901-EF01-901234567890",
+          "type" : "text",
+          "frame" : { "x" : 0.05, "y" : 0.82, "width" : 0.90, "height" : 0.08 },
+          "rotation" : 0.0,
+          "opacity" : 1.0,
+          "zIndex" : 2,
+          "text" : "您的应用标题",
+          "fontName" : "PingFangSC-Semibold",
+          "fontSize" : 0.040,
+          "colorHex" : "#FFFFFF",
+          "alignment" : "center",
+          "bold" : false,
+          "italic" : false,
+          "lineSpacing" : 0.0
+        }
+      ]
+    }
+  ]
+}
