@@ -1,243 +1,175 @@
 import AppKit
 import SceneKit
+import Metal
 
 // MARK: - Frame3DRenderer
-// Uses SceneKit to render a photorealistic 3D device frame and captures it as NSImage.
+// Renders device frames using USDZ models loaded from Resources/.
 
 class Frame3DRenderer {
 
-    private lazy var renderer: SCNRenderer = {
-        let r = SCNRenderer(device: nil, options: nil)
-        r.autoenablesDefaultLighting = false
-        return r
-    }()
+    // SCNRenderer must always be used on the same thread it was created on.
+    // A dedicated serial queue owns both the renderer instance and all snapshot calls.
+    private let renderQueue = DispatchQueue(label: "com.storeart.scnrender", qos: .userInitiated)
+    private var _renderer: SCNRenderer?
 
-    // Renders a 3D device frame at `size` pixels and returns NSImage.
+    // Centered+scaled device nodes keyed by modelName
+    private var nodeCache: [String: SCNNode] = [:]
+
+    private func getRenderer() -> SCNRenderer {
+        if let r = _renderer { return r }
+        let r = SCNRenderer(device: MTLCreateSystemDefaultDevice(), options: nil)
+        r.autoenablesDefaultLighting = false
+        _renderer = r
+        return r
+    }
+
+    // MARK: - Main render
+
     func render(
-        model: DeviceModel,
-        color: FrameColor,
+        modelName: String,
         screenImage: NSImage?,
         tiltAngle: Double,
         elevationAngle: Double,
-        size: CGSize
+        rollAngle: Double,
+        size: CGSize,
+        antialiasingMode: SCNAntialiasingMode = .multisampling4X
     ) -> NSImage {
-        let scene = buildScene(model: model, color: color, screenImage: screenImage,
-                               tiltAngle: tiltAngle, elevationAngle: elevationAngle)
-        renderer.scene = scene
-
-        let snapshot = renderer.snapshot(
-            atTime: 0,
-            with: size,
-            antialiasingMode: .multisampling4X
-        )
-        return snapshot
+        renderQueue.sync {
+            let r = getRenderer()
+            let scene = buildScene(modelName: modelName, screenImage: screenImage,
+                                   tiltAngle: tiltAngle, elevationAngle: elevationAngle,
+                                   rollAngle: rollAngle)
+            r.scene = scene
+            return r.snapshot(atTime: 0, with: size, antialiasingMode: antialiasingMode)
+        }
     }
 
-    // MARK: - Scene construction
+    // MARK: - Scene assembly
 
     private func buildScene(
-        model: DeviceModel,
-        color: FrameColor,
+        modelName: String,
         screenImage: NSImage?,
         tiltAngle: Double,
-        elevationAngle: Double
+        elevationAngle: Double,
+        rollAngle: Double
     ) -> SCNScene {
         let scene = SCNScene()
+        scene.background.contents = NSColor.clear
 
-        // Camera
+        if let deviceNode = cachedDeviceNode(modelName: modelName) {
+            let workingNode = deviceNode.clone()
+            if let img = screenImage {
+                applyScreenTexture(img, to: workingNode,
+                                   entry: ConfigStore.shared.deviceEntry(forModelName: modelName))
+            }
+
+            let rotationNode = SCNNode()
+            let tiltRad = Float(tiltAngle  * .pi / 180)
+            let elevRad = Float(elevationAngle * .pi / 180)
+            let rollRad = Float(rollAngle  * .pi / 180)
+            rotationNode.eulerAngles = SCNVector3(-elevRad, tiltRad, rollRad)
+            rotationNode.addChildNode(workingNode)
+            scene.rootNode.addChildNode(rotationNode)
+        } else {
+            // Placeholder box when USDZ is unavailable
+            let box = SCNBox(width: 1, height: 2, length: 0.1, chamferRadius: 0.1)
+            box.firstMaterial = makeMaterial(diffuse: NSColor.darkGray, roughness: 0.5, metalness: 0.3)
+            let placeholder = SCNNode(geometry: box)
+            let tiltRad = Float(tiltAngle  * .pi / 180)
+            let elevRad = Float(elevationAngle * .pi / 180)
+            let rollRad = Float(rollAngle  * .pi / 180)
+            placeholder.eulerAngles = SCNVector3(-elevRad, tiltRad, rollRad)
+            scene.rootNode.addChildNode(placeholder)
+        }
+
         let cameraNode = SCNNode()
         cameraNode.camera = SCNCamera()
         cameraNode.camera?.fieldOfView = 35
-        cameraNode.camera?.usesOrthographicProjection = false
         cameraNode.position = SCNVector3(0, 0, 6)
         scene.rootNode.addChildNode(cameraNode)
 
-        // Lights
         scene.rootNode.addChildNode(makeKeyLight())
         scene.rootNode.addChildNode(makeFillLight())
         scene.rootNode.addChildNode(makeRimLight())
-
-        // Device node
-        let deviceNode = makeDeviceNode(model: model, color: color, screenImage: screenImage)
-
-        // Apply tilt / elevation rotation
-        let tiltRad = Float(tiltAngle * .pi / 180)
-        let elevRad = Float(elevationAngle * .pi / 180)
-        deviceNode.eulerAngles = SCNVector3(-elevRad, tiltRad, 0)
-
-        scene.rootNode.addChildNode(deviceNode)
-
-        // Transparent background for compositing
-        scene.background.contents = NSColor.clear
-
         return scene
     }
 
-    // MARK: - Device geometry
+    // MARK: - USDZ node cache
 
-    private func makeDeviceNode(
-        model: DeviceModel,
-        color: FrameColor,
-        screenImage: NSImage?
-    ) -> SCNNode {
-        let geo = model.geometry
-        let colors = model.bodyColor(for: color)
+    private func cachedDeviceNode(modelName: String) -> SCNNode? {
+        if let cached = nodeCache[modelName] { return cached }
 
-        // Aspect ratio: portrait ~0.46, landscape ~2.2 etc.
-        let isPortrait = model.isPortrait
-        let bodyW: Float = isPortrait ? 1.0 : 2.2
-        let bodyH: Float = isPortrait ? 2.0 : 1.0
-        let bodyD: Float = 0.08
+        guard let entry = ConfigStore.shared.deviceEntry(forModelName: modelName),
+              let url = entry.usdzURL,
+              let usdzScene = try? SCNScene(url: url,
+                  options: [SCNSceneSource.LoadingOption.checkConsistency: false])
+        else { return nil }
 
-        let deviceNode = SCNNode()
+        let contentNode = SCNNode()
+        for child in usdzScene.rootNode.childNodes {
+            contentNode.addChildNode(child.clone())
+        }
+        guard !contentNode.childNodes.isEmpty else { return nil }
 
-        // Body
-        let body = SCNBox(width: CGFloat(bodyW), height: CGFloat(bodyH), length: CGFloat(bodyD), chamferRadius: CGFloat(bodyW) * geo.cornerRadius)
-        body.firstMaterial = makeMaterial(diffuse: NSColor(cgColor: colors.body)!, roughness: 0.2, metalness: 0.8)
-        let bodyNode = SCNNode(geometry: body)
-        deviceNode.addChildNode(bodyNode)
+        // Auto-scale to ~2.0 units tall
+        let (bMin, bMax) = contentNode.boundingBox
+        let modelHeight = Float(bMax.y - bMin.y)
+        let modelWidth  = Float(bMax.x - bMin.x)
+        let maxDim = max(max(modelHeight, modelWidth), 0.001)
+        let scale = Float(2.0) / maxDim
+        contentNode.scale = SCNVector3(scale, scale, scale)
 
-        // Screen (slightly extruded from front face)
-        let sideInset = Float(geo.sideBezel) * bodyW
-        let topInset = Float(geo.bezelInset) * bodyH
-        let botInset = Float(geo.bottomBezel) * bodyH
-        let screenW = bodyW - 2 * sideInset
-        let screenH = bodyH - topInset - botInset
-        let screenX = Float(0)
-        let screenY = (botInset - topInset) / 2
+        // Center
+        let cx = (Float(bMin.x) + Float(bMax.x)) / 2 * scale
+        let cy = (Float(bMin.y) + Float(bMax.y)) / 2 * scale
+        let cz = (Float(bMin.z) + Float(bMax.z)) / 2 * scale
+        contentNode.position = SCNVector3(-cx, -cy, -cz)
 
-        let screen = SCNPlane(width: CGFloat(screenW), height: CGFloat(screenH))
-        if let img = screenImage {
-            screen.firstMaterial = makeMaterial(diffuse: img, roughness: 0.05, metalness: 0)
+        nodeCache[modelName] = contentNode
+        return contentNode
+    }
+
+    // MARK: - Screen texture
+
+    private func applyScreenTexture(_ image: NSImage, to root: SCNNode, entry: DeviceModelEntry?) {
+        let flippedImage: NSImage
+        if entry?.shouldFlip == true {
+            flippedImage = flipImageVertically(image)
         } else {
-            screen.firstMaterial = makeMaterial(diffuse: NSColor.black, roughness: 0.05, metalness: 0)
-        }
-        screen.firstMaterial?.emission.contents = screenImage ?? NSColor(white: 0.05, alpha: 1)
-        screen.firstMaterial?.emission.intensity = 0.3
-        let screenNode = SCNNode(geometry: screen)
-        screenNode.position = SCNVector3(screenX, screenY, bodyD / 2 + 0.001)
-        deviceNode.addChildNode(screenNode)
-
-        // Dynamic Island / Notch / Punch-hole overlay
-        addFrontCameraFeature(geo: geo, bodyW: bodyW, bodyH: bodyH, bodyD: bodyD,
-                               topInset: topInset, deviceNode: deviceNode)
-
-        // Side buttons
-        addSideButtons(geo: geo, bodyW: bodyW, bodyH: bodyH, bodyD: bodyD,
-                       colors: colors, deviceNode: deviceNode)
-
-        // Home button
-        if geo.hasHomeButton {
-            addHomeButton(bodyW: bodyW, bodyH: bodyH, bodyD: bodyD,
-                          botInset: botInset, colors: colors, deviceNode: deviceNode)
+            flippedImage = image
         }
 
-        return deviceNode
-    }
-
-    // MARK: - Front camera features
-
-    private func addFrontCameraFeature(
-        geo: DeviceGeometry,
-        bodyW: Float, bodyH: Float, bodyD: Float,
-        topInset: Float,
-        deviceNode: SCNNode
-    ) {
-        let z = bodyD / 2 + 0.002
-
-        switch geo.notchStyle {
-        case .none: break
-
-        case .dynamicIsland(let wFrac, let hFrac):
-            let iw = Float(wFrac) * bodyW
-            let ih = Float(hFrac) * bodyH
-            let iy = bodyH / 2 - topInset / 2
-            let island = SCNBox(width: CGFloat(iw), height: CGFloat(ih), length: 0.005, chamferRadius: CGFloat(ih) * 0.5)
-            island.firstMaterial = makeMaterial(diffuse: NSColor.black, roughness: 0.1, metalness: 0)
-            let node = SCNNode(geometry: island)
-            node.position = SCNVector3(0, iy, z)
-            deviceNode.addChildNode(node)
-
-        case .notch(let wFrac, let hFrac):
-            let nw = Float(wFrac) * bodyW
-            let nh = Float(hFrac) * bodyH
-            let ny = bodyH / 2 - nh / 2
-            let notch = SCNBox(width: CGFloat(nw), height: CGFloat(nh), length: 0.005, chamferRadius: 0.02)
-            notch.firstMaterial = makeMaterial(diffuse: NSColor(white: 0.12, alpha: 1), roughness: 0.2, metalness: 0.5)
-            let node = SCNNode(geometry: notch)
-            node.position = SCNVector3(0, ny, z)
-            deviceNode.addChildNode(node)
-
-        case .punchHole(let frac):
-            let r = Float(frac) * bodyW * 0.5
-            let py = bodyH / 2 - topInset / 2
-            let hole = SCNCylinder(radius: CGFloat(r), height: 0.005)
-            hole.firstMaterial = makeMaterial(diffuse: NSColor.black, roughness: 0.1, metalness: 0)
-            let node = SCNNode(geometry: hole)
-            node.eulerAngles = SCNVector3(Float.pi / 2, 0, 0)
-            node.position = SCNVector3(0, py, z)
-            deviceNode.addChildNode(node)
+        root.enumerateChildNodes { node, stop in
+            guard let geo = node.geometry else { return }
+            for (i, mat) in geo.materials.enumerated() {
+                guard mat.name?.contains("ScreenImage") == true else { continue }
+                let geoCopy = geo.copy() as! SCNGeometry
+                let matCopy = mat.copy() as! SCNMaterial
+                matCopy.diffuse.contents = flippedImage
+                matCopy.emission.contents = flippedImage
+                matCopy.emission.intensity = 0.6
+                matCopy.lightingModel = .constant
+                var mats = geoCopy.materials
+                mats[i] = matCopy
+                geoCopy.materials = mats
+                node.geometry = geoCopy
+                stop.pointee = true
+                return
+            }
         }
     }
 
-    // MARK: - Side buttons
-
-    private func addSideButtons(
-        geo: DeviceGeometry,
-        bodyW: Float, bodyH: Float, bodyD: Float,
-        colors: (body: CGColor, screen: CGColor, highlight: CGColor),
-        deviceNode: SCNNode
-    ) {
-        let btnMat = makeMaterial(diffuse: NSColor(cgColor: colors.body)!.blended(withFraction: 0.15, of: .white)!, roughness: 0.3, metalness: 0.9)
-        let btnD = bodyD * 1.1
-
-        switch geo.buttonLayout {
-        case .iphone:
-            let btnW: Float = 0.06
-            // Silent switch
-            addButton(size: SCNVector3(btnW, 0.1, btnD), pos: SCNVector3(-bodyW / 2 - btnW / 2, bodyH * 0.15, 0), mat: btnMat, deviceNode: deviceNode)
-            // Vol +
-            addButton(size: SCNVector3(btnW, 0.14, btnD), pos: SCNVector3(-bodyW / 2 - btnW / 2, bodyH * 0.05, 0), mat: btnMat, deviceNode: deviceNode)
-            // Vol -
-            addButton(size: SCNVector3(btnW, 0.14, btnD), pos: SCNVector3(-bodyW / 2 - btnW / 2, -bodyH * 0.07, 0), mat: btnMat, deviceNode: deviceNode)
-            // Power right
-            addButton(size: SCNVector3(btnW, 0.18, btnD), pos: SCNVector3(bodyW / 2 + btnW / 2, bodyH * 0.06, 0), mat: btnMat, deviceNode: deviceNode)
-
-        case .android:
-            let btnW: Float = 0.06
-            addButton(size: SCNVector3(btnW, 0.14, btnD), pos: SCNVector3(bodyW / 2 + btnW / 2, bodyH * 0.10, 0), mat: btnMat, deviceNode: deviceNode)
-            addButton(size: SCNVector3(btnW, 0.20, btnD), pos: SCNVector3(bodyW / 2 + btnW / 2, -bodyH * 0.05, 0), mat: btnMat, deviceNode: deviceNode)
-
-        case .ipad:
-            let btnW: Float = 0.06
-            addButton(size: SCNVector3(btnW, 0.12, btnD), pos: SCNVector3(bodyW / 2 + btnW / 2, bodyH * 0.12, 0), mat: btnMat, deviceNode: deviceNode)
-            addButton(size: SCNVector3(btnW, 0.12, btnD), pos: SCNVector3(bodyW / 2 + btnW / 2, -bodyH * 0.02, 0), mat: btnMat, deviceNode: deviceNode)
-
-        case .mac, .none: break
-        }
-    }
-
-    private func addButton(size: SCNVector3, pos: SCNVector3, mat: SCNMaterial, deviceNode: SCNNode) {
-        let box = SCNBox(width: CGFloat(size.x), height: CGFloat(size.y), length: CGFloat(size.z), chamferRadius: 0.02)
-        box.firstMaterial = mat
-        let node = SCNNode(geometry: box)
-        node.position = pos
-        deviceNode.addChildNode(node)
-    }
-
-    private func addHomeButton(
-        bodyW: Float, bodyH: Float, bodyD: Float,
-        botInset: Float,
-        colors: (body: CGColor, screen: CGColor, highlight: CGColor),
-        deviceNode: SCNNode
-    ) {
-        let r: CGFloat = 0.12
-        let ring = SCNTube(innerRadius: r * 0.72, outerRadius: r, height: 0.01)
-        ring.firstMaterial = makeMaterial(diffuse: NSColor(white: 0.5, alpha: 1), roughness: 0.2, metalness: 0.7)
-        let ringNode = SCNNode(geometry: ring)
-        ringNode.eulerAngles = SCNVector3(Float.pi / 2, 0, 0)
-        ringNode.position = SCNVector3(0, -bodyH / 2 + botInset / 2, bodyD / 2 + 0.002)
-        deviceNode.addChildNode(ringNode)
+    private func flipImageVertically(_ image: NSImage) -> NSImage {
+        let size = image.size
+        let flipped = NSImage(size: size)
+        flipped.lockFocus()
+        let transform = NSAffineTransform()
+        transform.translateX(by: 0, yBy: size.height)
+        transform.scaleX(by: 1, yBy: -1)
+        transform.concat()
+        image.draw(in: NSRect(origin: .zero, size: size))
+        flipped.unlockFocus()
+        return flipped
     }
 
     // MARK: - Lights
@@ -281,13 +213,7 @@ class Frame3DRenderer {
         return node
     }
 
-    // MARK: - Material helper
-
-    private func makeMaterial(
-        diffuse: Any,
-        roughness: CGFloat,
-        metalness: CGFloat
-    ) -> SCNMaterial {
+    private func makeMaterial(diffuse: Any, roughness: CGFloat, metalness: CGFloat) -> SCNMaterial {
         let mat = SCNMaterial()
         mat.lightingModel = .physicallyBased
         mat.diffuse.contents = diffuse

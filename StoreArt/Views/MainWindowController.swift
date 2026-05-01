@@ -1,14 +1,13 @@
 import AppKit
 
-// MARK: - CanvasController (forward declaration interface)
-// Full implementation is in Controllers/CanvasController.swift
-
 // MARK: - MainWindowController
 
 class MainWindowController: NSWindowController, NSToolbarDelegate {
 
     private(set) var canvasController = CanvasController()
     private(set) var splitViewController: MainSplitViewController!
+
+    private var navLabel: NSTextField?
 
     // MARK: - Init
 
@@ -25,6 +24,7 @@ class MainWindowController: NSWindowController, NSToolbarDelegate {
         self.init(window: window)
         setupContent()
         setupToolbar()
+        setupObservers()
     }
 
     // MARK: - Setup
@@ -42,23 +42,42 @@ class MainWindowController: NSWindowController, NSToolbarDelegate {
         window?.toolbar = toolbar
     }
 
+    private func setupObservers() {
+        canvasController.addCanvasListObserver(self) { [weak self] in
+            self?.updateNavLabel()
+        }
+        canvasController.addCanvasObserver(self) { [weak self] in
+            self?.updateNavLabel()
+        }
+        updateNavLabel()
+    }
+
+    private func updateNavLabel() {
+        let size = canvasController.canvas.storeSize
+        let index = canvasController.activeIndex + 1
+        let total = canvasController.canvases.count
+        navLabel?.stringValue = "\(size.displayName)  \(index)/\(total)"
+    }
+
     // MARK: - NSToolbarDelegate
 
     func toolbarAllowedItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
         [
             .addText, .addImage, .addDeviceFrame,
             .flexibleSpace, .space,
-            .toggleFrameStyle, .sizeSelector,
+            .canvasNav, .addCanvas,
             .importTemplate, .exportTemplate,
             .exportImage
         ]
     }
 
     func toolbarDefaultItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
-        [.addText, .addImage, .addDeviceFrame, .space,
-         .toggleFrameStyle, .space,
-         .sizeSelector, .flexibleSpace,
-         .importTemplate, .exportTemplate, .space, .exportImage]
+        [
+            .addText, .addImage, .addDeviceFrame, .space,
+            .flexibleSpace, .canvasNav, .flexibleSpace,
+            .addCanvas, .space,
+            .importTemplate, .exportTemplate, .space, .exportImage
+        ]
     }
 
     func toolbar(_ toolbar: NSToolbar, itemForItemIdentifier itemIdentifier: NSToolbarItem.Identifier, willBeInsertedIntoToolbar flag: Bool) -> NSToolbarItem? {
@@ -69,10 +88,10 @@ class MainWindowController: NSWindowController, NSToolbarDelegate {
             return makeToolbarItem(id: .addImage, label: "图片", image: "photo", action: #selector(addImage))
         case .addDeviceFrame:
             return makeToolbarItem(id: .addDeviceFrame, label: "设备框", image: "iphone", action: #selector(addDeviceFrame))
-        case .toggleFrameStyle:
-            return makeSegmentedItem()
-        case .sizeSelector:
-            return makeSizeSelectorItem()
+        case .canvasNav:
+            return makeCanvasNavItem()
+        case .addCanvas:
+            return makeToolbarItem(id: .addCanvas, label: "新画布", image: "plus.rectangle", action: #selector(addCanvasAction))
         case .importTemplate:
             return makeToolbarItem(id: .importTemplate, label: "导入模板", image: "square.and.arrow.down", action: #selector(importTemplate))
         case .exportTemplate:
@@ -95,27 +114,33 @@ class MainWindowController: NSWindowController, NSToolbarDelegate {
         return item
     }
 
-    private func makeSegmentedItem() -> NSToolbarItem {
-        let item = NSToolbarItem(itemIdentifier: .toggleFrameStyle)
-        item.label = "边框风格"
-        let seg = NSSegmentedControl(labels: ["2D", "3D"], trackingMode: .selectOne, target: self, action: #selector(frameStyleChanged(_:)))
-        seg.selectedSegment = 0
-        seg.controlSize = .regular
-        item.view = seg
-        return item
-    }
+    private func makeCanvasNavItem() -> NSToolbarItem {
+        let item = NSToolbarItem(itemIdentifier: .canvasNav)
+        item.label = "画布"
 
-    private func makeSizeSelectorItem() -> NSToolbarItem {
-        let item = NSToolbarItem(itemIdentifier: .sizeSelector)
-        item.label = "尺寸"
-        let popup = NSPopUpButton(frame: NSRect(x: 0, y: 0, width: 200, height: 28))
-        for size in StoreSize.appleGroup + StoreSize.androidGroup {
-            popup.addItem(withTitle: size.displayName)
-            popup.lastItem?.representedObject = size
-        }
-        popup.action = #selector(sizeChanged(_:))
-        popup.target = self
-        item.view = popup
+        let prevBtn = NSButton(title: "", image: NSImage(systemSymbolName: "chevron.left", accessibilityDescription: "上一个")!, target: self, action: #selector(prevCanvas))
+        prevBtn.bezelStyle = .inline
+        prevBtn.isBordered = false
+
+        let label = NSTextField(labelWithString: "")
+        label.alignment = .center
+        label.font = NSFont.systemFont(ofSize: 12)
+        label.textColor = .labelColor
+        label.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        navLabel = label
+
+        let nextBtn = NSButton(title: "", image: NSImage(systemSymbolName: "chevron.right", accessibilityDescription: "下一个")!, target: self, action: #selector(nextCanvas))
+        nextBtn.bezelStyle = .inline
+        nextBtn.isBordered = false
+
+        let stack = NSStackView(views: [prevBtn, label, nextBtn])
+        stack.orientation = .horizontal
+        stack.spacing = 6
+        stack.alignment = .centerY
+        label.widthAnchor.constraint(greaterThanOrEqualToConstant: 220).isActive = true
+
+        item.view = stack
+        stack.widthAnchor.constraint(greaterThanOrEqualToConstant: 280).isActive = true
         return item
     }
 
@@ -141,14 +166,16 @@ class MainWindowController: NSWindowController, NSToolbarDelegate {
         canvasController.addElement(DeviceFrameElement())
     }
 
-    @objc private func frameStyleChanged(_ sender: NSSegmentedControl) {
-        let style: FrameStyle = sender.selectedSegment == 0 ? .flat2D : .perspective3D
-        canvasController.setFrameStyleForSelected(style)
+    @objc private func addCanvasAction() {
+        canvasController.addCanvas()
     }
 
-    @objc private func sizeChanged(_ sender: NSPopUpButton) {
-        guard let size = sender.selectedItem?.representedObject as? StoreSize else { return }
-        canvasController.setSize(size)
+    @objc private func prevCanvas() {
+        canvasController.selectCanvas(at: canvasController.activeIndex - 1)
+    }
+
+    @objc private func nextCanvas() {
+        canvasController.selectCanvas(at: canvasController.activeIndex + 1)
     }
 
     @objc func importTemplate() {
@@ -187,21 +214,10 @@ class MainWindowController: NSWindowController, NSToolbarDelegate {
         ExportController(canvasController: canvasController).showBatchExportPanel(from: window!)
     }
 
-    func deleteSelectedElement() {
-        canvasController.deleteSelected()
-    }
-
-    func bringToFront() {
-        canvasController.bringSelectedToFront()
-    }
-
-    func sendToBack() {
-        canvasController.sendSelectedToBack()
-    }
-
-    func align(_ alignment: AlignmentDirection) {
-        canvasController.alignSelected(alignment)
-    }
+    func deleteSelectedElement() { canvasController.deleteSelected() }
+    func bringToFront()          { canvasController.bringSelectedToFront() }
+    func sendToBack()            { canvasController.sendSelectedToBack() }
+    func align(_ d: AlignmentDirection) { canvasController.alignSelected(d) }
 
     private func showError(_ error: Error) {
         let alert = NSAlert(error: error)
@@ -215,8 +231,8 @@ extension NSToolbarItem.Identifier {
     static let addText        = NSToolbarItem.Identifier("addText")
     static let addImage       = NSToolbarItem.Identifier("addImage")
     static let addDeviceFrame = NSToolbarItem.Identifier("addDeviceFrame")
-    static let toggleFrameStyle = NSToolbarItem.Identifier("toggleFrameStyle")
-    static let sizeSelector   = NSToolbarItem.Identifier("sizeSelector")
+    static let canvasNav      = NSToolbarItem.Identifier("canvasNav")
+    static let addCanvas      = NSToolbarItem.Identifier("addCanvas")
     static let importTemplate = NSToolbarItem.Identifier("importTemplate")
     static let exportTemplate = NSToolbarItem.Identifier("exportTemplate")
     static let exportImage    = NSToolbarItem.Identifier("exportImage")

@@ -1,0 +1,156 @@
+{
+    "6.5inch":[
+        {
+            "title":"iPhone14 Pro Max purple",
+            "imageName":"14_pro_max_purple",
+            "modelName":"iphone_14_pro_max_iphone_14_pro_deep_purple_no5G",
+            "emissionSize":[1024,1024],
+            "actualSize":[473,1024],
+            "shouldFlip":true
+        },
+        {
+            "title":"iPhone14 Pro Max gold",
+            "imageName":"14_pro_max_gold",
+            "modelName":"iphone_14_pro_max_iphone_14_pro_gold_no5G",
+            "emissionSize":[1024,1024],
+            "actualSize":[473,1024],
+            "shouldFlip":true
+        },
+        {
+            "title":"iPhone14 Pro Max silver",
+            "imageName":"14_pro_max_silver",
+            "modelName":"iphone_14_pro_max_iphone_14_pro_silver_no5G",
+            "emissionSize":[1024,1024],
+            "actualSize":[473,1024],
+            "shouldFlip":true
+        },
+        {
+            "title":"iPhone14 Pro Max black",
+            "imageName":"14_pro_max_black",
+            "modelName":"iphone_14_pro_max_iphone_14_pro_space_black_no5G",
+            "emissionSize":[1024,1024],
+            "actualSize":[473,1024],
+            "shouldFlip":true
+        },
+        {
+            "title":"iPhone14 Plus blue",
+            "imageName":"14_plus_blue",
+            "modelName":"iphone_14_plus_iphone_14_blue_no5G",
+            "emissionSize":[1242,2688],
+            "actualSize":[1242,2688],
+            "shouldFlip":false
+        },
+        {
+            "title":"iPhone14 Plus midnight",
+            "imageName":"14_plus_midnight",
+            "modelName":"iphone_14_plus_iphone_14_midnight_no5G",
+            "emissionSize":[1242,2688],
+            "actualSize":[1242,2688],
+            "shouldFlip":false
+        },
+        {
+            "title":"iPhone14 Plus red",
+            "imageName":"14_plus_red",
+            "modelName":"iphone_14_plus_iphone_14_product_red_no5G",
+            "emissionSize":[1242,2688],
+            "actualSize":[1242,2688],
+            "shouldFlip":false
+        },
+        {
+            "title":"iPhone14 Plus purple",
+            "imageName":"14_plus_purple",
+            "modelName":"iphone_14_plus_iphone_14_purple_no5G",
+            "emissionSize":[1242,2688],
+            "actualSize":[1242,2688],
+            "shouldFlip":false
+        },
+        {
+            "title":"iPhone14 Plus starlight",
+            "imageName":"14_plus_starlight",
+            "modelName":"iphone_14_plus_iphone_14_starlight_no5G",
+            "emissionSize":[1242,2688],
+            "actualSize":[1242,2688],
+            "shouldFlip":false
+        },
+        {
+            "title":"iPhone14 Plus yellow",
+            "imageName":"14_plus_yellow",
+            "modelName":"iphone_14_plus_iphone_14_yellow_no5G",
+            "emissionSize":[1242,2688],
+            "actualSize":[1242,2688],
+            "shouldFlip":false
+        },
+        {
+            "title":"iPhone 13 mini green",
+            "imageName":"13_min_green",
+            "modelName":"iphone_13_mini_iphone_13_green_no5G_ios15",
+            "emissionSize":[1242,2688],
+            "actualSize":[1242,2688],
+            "shouldFlip":false
+        }
+    ],
+    
+    "5.5inch":[
+        {
+            "title":"iPhone SE midnight",
+            "imageName":"se_3r_midnight",
+            "modelName":"iphone_se_3rdgen_midnight",
+            "emissionSize":[1024,2048],
+            "actualSize":[1024,2008],
+            "shouldFlip":false
+        },
+        {
+            "title":"iPhone SE red",
+            "imageName":"se_3r_red",
+            "modelName":"iphone_SE_3rdgen_red_ios15",
+            "emissionSize":[1024,2048],
+            "actualSize":[1024,2008],
+            "shouldFlip":false
+        },
+        {
+            "title":"iPhone SE starlight",
+            "imageName":"se_3r_starlight",
+            "modelName":"iphone_se_3rdgen_starlight",
+            "emissionSize":[1024,2048],
+            "actualSize":[1024,2008],
+            "shouldFlip":false
+        }
+    ],
+    "iPad":[
+        {
+            "title":"iPad Pro red",
+            "imageName":"iPad_Pro_red",
+            "modelName":"ipad_10gen_pink_wifi_ios15",
+            "emissionSize":[2048,2732],
+            "actualSize":[2048,2732],
+            "shouldFlip":false
+        },
+        {
+            "title":"iPad Pro blue",
+            "imageName":"iPad_Pro_blue",
+            "modelName":"ipad_10gen_blue_wifi_ios15",
+            "emissionSize":[2048,2732],
+            "actualSize":[2048,2732],
+            "shouldFlip":false
+        }
+    ],
+    "Mac":[
+        {
+            "title":"MacBook Pro silver",
+            "imageName":"MacBook_Pro_silver",
+            "modelName":"macbook_pro_16_silver_ios15",
+            "emissionSize":[2560,1600],
+            "actualSize":[2560,1600],
+            "shouldFlip":false
+        },
+        {
+            "title":"MacBook Pro space gray",
+            "imageName":"MacBook_Pro_space_gray",
+            "modelName":"macbook_pro_14_space_gray_ios15",
+            "emissionSize":[2560,1600],
+            "actualSize":[2560,1600],
+            "shouldFlip":false
+        }
+    ]
+}
+

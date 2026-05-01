@@ -32,6 +32,10 @@
 		AA0000000000000000020017 /* sample_template.json in Resources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000010018 /* sample_template.json */; };
 		AA0000000000000000020018 /* Cocoa.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AA000000000000000001001A /* Cocoa.framework */; };
 		AA0000000000000000020019 /* SceneKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AA000000000000000001001B /* SceneKit.framework */; };
+		AA000000000000000002001A /* CanvasCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000001001C /* CanvasCardView.swift */; };
+		AA000000000000000002001B /* CanvasGridViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000001001D /* CanvasGridViewController.swift */; };
+		AA000000000000000002001C /* Resources in Resources */ = {isa = PBXBuildFile; fileRef = AA000000000000000001001E /* Resources */; };
+		AA000000000000000002001D /* ConfigStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000001001F /* ConfigStore.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -62,6 +66,10 @@
 		AA0000000000000000010019 /* StoreArt.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = StoreArt.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		AA000000000000000001001A /* Cocoa.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Cocoa.framework; path = System/Library/Frameworks/Cocoa.framework; sourceTree = SDKROOT; };
 		AA000000000000000001001B /* SceneKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SceneKit.framework; path = System/Library/Frameworks/SceneKit.framework; sourceTree = SDKROOT; };
+		AA000000000000000001001C /* CanvasCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CanvasCardView.swift; sourceTree = "<group>"; };
+		AA000000000000000001001D /* CanvasGridViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CanvasGridViewController.swift; sourceTree = "<group>"; };
+		AA000000000000000001001E /* Resources */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Resources; sourceTree = "<group>"; };
+		AA000000000000000001001F /* ConfigStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConfigStore.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -98,6 +106,7 @@
 				AA0000000000000000030005 /* Views */,
 				AA0000000000000000030006 /* Controllers */,
 				AA0000000000000000030007 /* Templates */,
+				AA000000000000000001001E /* Resources */,
 			);
 			path = StoreArt;
 			sourceTree = "<group>";
@@ -112,6 +121,7 @@
 				AA0000000000000000010009 /* DeviceFrameElement.swift */,
 				AA000000000000000001000A /* Canvas.swift */,
 				AA000000000000000001000B /* Template.swift */,
+				AA000000000000000001001F /* ConfigStore.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
@@ -135,6 +145,8 @@
 				AA0000000000000000010012 /* ElementHandleView.swift */,
 				AA0000000000000000010013 /* SidebarViewController.swift */,
 				AA0000000000000000010014 /* InspectorViewController.swift */,
+				AA000000000000000001001C /* CanvasCardView.swift */,
+				AA000000000000000001001D /* CanvasGridViewController.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -234,6 +246,7 @@
 			files = (
 				AA0000000000000000020016 /* Assets.xcassets in Resources */,
 				AA0000000000000000020017 /* sample_template.json in Resources */,
+				AA000000000000000002001C /* Resources in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -265,6 +278,9 @@
 				AA0000000000000000020013 /* CanvasController.swift in Sources */,
 				AA0000000000000000020014 /* TemplateController.swift in Sources */,
 				AA0000000000000000020015 /* ExportController.swift in Sources */,
+				AA000000000000000002001A /* CanvasCardView.swift in Sources */,
+				AA000000000000000002001B /* CanvasGridViewController.swift in Sources */,
+				AA000000000000000002001D /* ConfigStore.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

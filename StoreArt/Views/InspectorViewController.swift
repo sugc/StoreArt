@@ -48,7 +48,13 @@ class InspectorViewController: NSViewController {
             contentStack.widthAnchor.constraint(equalTo: scrollView.widthAnchor)
         ])
 
-        canvasController.onSelectionChanged = { [weak self] _ in
+        canvasController.addSelectionObserver(self) { [weak self] _ in
+            self?.refreshPanel()
+        }
+        canvasController.addCanvasObserver(self) { [weak self] in
+            self?.refreshPanel()
+        }
+        canvasController.addCanvasListObserver(self) { [weak self] in
             self?.refreshPanel()
         }
         refreshPanel()
@@ -178,10 +184,22 @@ class CanvasBackgroundPanelVC: InspectorPanelBase {
 
         stack.addArrangedSubview(sectionHeader("画布尺寸"))
         stack.addArrangedSubview(separator())
-        let sizeLbl = NSTextField(labelWithString: "\(Int(canvasController.canvas.storeSize.pixelSize.width)) × \(Int(canvasController.canvas.storeSize.pixelSize.height)) px")
-        sizeLbl.font = NSFont.monospacedDigitSystemFont(ofSize: 12, weight: .regular)
-        sizeLbl.textColor = .labelColor
-        stack.addArrangedSubview(sizeLbl)
+
+        let sizes = ConfigStore.shared.sizes
+        let sizePopup = NSPopUpButton()
+        for size in sizes { sizePopup.addItem(withTitle: size.displayName) }
+        if let idx = sizes.firstIndex(of: canvasController.canvas.storeSize) {
+            sizePopup.selectItem(at: idx)
+        }
+        sizePopup.target = self
+        sizePopup.action = #selector(sizeChanged(_:))
+        stack.addArrangedSubview(labeledRow("尺寸", control: sizePopup))
+    }
+
+    @objc private func sizeChanged(_ sender: NSPopUpButton) {
+        let sizes = ConfigStore.shared.sizes
+        guard sender.indexOfSelectedItem < sizes.count else { return }
+        canvasController.setSize(sizes[sender.indexOfSelectedItem])
     }
 
     @objc private func bgTypeChanged(_ sender: NSSegmentedControl) {
@@ -380,34 +398,28 @@ class DeviceFrameInspectorVC: InspectorPanelBase {
         stack.addArrangedSubview(sectionHeader("设备边框"))
         stack.addArrangedSubview(separator())
 
-        // Device model
+        // Device model popup (from ConfigStore)
+        let allEntries = ConfigStore.shared.allDeviceEntries
         let modelPopup = NSPopUpButton()
-        for model in DeviceModel.allCases { modelPopup.addItem(withTitle: model.displayName) }
-        modelPopup.selectItem(withTitle: element.deviceModel.displayName)
+        for entry in allEntries { modelPopup.addItem(withTitle: entry.title) }
+        if let idx = allEntries.firstIndex(where: { $0.modelName == element.modelName }) {
+            modelPopup.selectItem(at: idx)
+        }
         modelPopup.target = self
         modelPopup.action = #selector(modelChanged(_:))
         stack.addArrangedSubview(labeledRow("设备", control: modelPopup))
 
-        // Color
-        let colorPopup = NSPopUpButton()
-        for color in FrameColor.allCases { colorPopup.addItem(withTitle: color.displayName) }
-        colorPopup.selectItem(withTitle: element.frameColor.displayName)
-        colorPopup.target = self
-        colorPopup.action = #selector(frameColorChanged(_:))
-        stack.addArrangedSubview(labeledRow("颜色", control: colorPopup))
+        stack.addArrangedSubview(sectionHeader("3D 旋转"))
+        stack.addArrangedSubview(separator())
 
-        // Style 2D/3D
-        let styleSeg = NSSegmentedControl(labels: ["2D 平面", "3D 透视"], trackingMode: .selectOne, target: self, action: #selector(styleChanged(_:)))
-        styleSeg.selectedSegment = element.frameStyle == .flat2D ? 0 : 1
-        stack.addArrangedSubview(labeledRow("风格", control: styleSeg))
+        let tiltSlider = NSSlider(value: element.tiltAngle, minValue: -180, maxValue: 180, target: self, action: #selector(tiltChanged(_:)))
+        stack.addArrangedSubview(labeledRow("偏转 Y°", control: tiltSlider))
 
-        // Tilt angle (3D only)
-        let tiltSlider = NSSlider(value: element.tiltAngle, minValue: -45, maxValue: 45, target: self, action: #selector(tiltChanged(_:)))
-        stack.addArrangedSubview(labeledRow("水平倾斜", control: tiltSlider))
+        let elevSlider = NSSlider(value: element.elevationAngle, minValue: -180, maxValue: 180, target: self, action: #selector(elevationChanged(_:)))
+        stack.addArrangedSubview(labeledRow("俯仰 X°", control: elevSlider))
 
-        // Elevation
-        let elevSlider = NSSlider(value: element.elevationAngle, minValue: -30, maxValue: 30, target: self, action: #selector(elevationChanged(_:)))
-        stack.addArrangedSubview(labeledRow("垂直仰角", control: elevSlider))
+        let rollSlider = NSSlider(value: element.rollAngle, minValue: -180, maxValue: 180, target: self, action: #selector(rollChanged(_:)))
+        stack.addArrangedSubview(labeledRow("翻滚 Z°", control: rollSlider))
 
         // Screen image
         let screenBtn = NSButton(title: element.screenImagePath != nil ? "更换截图..." : "设置截图...", target: self, action: #selector(chooseScreenImage))
@@ -426,22 +438,19 @@ class DeviceFrameInspectorVC: InspectorPanelBase {
     }
 
     @objc private func modelChanged(_ sender: NSPopUpButton) {
-        let model = DeviceModel.allCases[sender.indexOfSelectedItem]
-        canvasController.updateElement(id: element.id) { ($0 as? DeviceFrameElement)?.deviceModel = model }
-    }
-    @objc private func frameColorChanged(_ sender: NSPopUpButton) {
-        let color = FrameColor.allCases[sender.indexOfSelectedItem]
-        canvasController.updateElement(id: element.id) { ($0 as? DeviceFrameElement)?.frameColor = color }
-    }
-    @objc private func styleChanged(_ sender: NSSegmentedControl) {
-        let style: FrameStyle = sender.selectedSegment == 0 ? .flat2D : .perspective3D
-        canvasController.updateElement(id: element.id) { ($0 as? DeviceFrameElement)?.frameStyle = style }
+        let entries = ConfigStore.shared.allDeviceEntries
+        guard sender.indexOfSelectedItem < entries.count else { return }
+        let modelName = entries[sender.indexOfSelectedItem].modelName
+        canvasController.updateElement(id: element.id) { ($0 as? DeviceFrameElement)?.modelName = modelName }
     }
     @objc private func tiltChanged(_ sender: NSSlider) {
         canvasController.updateElement(id: element.id) { ($0 as? DeviceFrameElement)?.tiltAngle = sender.doubleValue }
     }
     @objc private func elevationChanged(_ sender: NSSlider) {
         canvasController.updateElement(id: element.id) { ($0 as? DeviceFrameElement)?.elevationAngle = sender.doubleValue }
+    }
+    @objc private func rollChanged(_ sender: NSSlider) {
+        canvasController.updateElement(id: element.id) { ($0 as? DeviceFrameElement)?.rollAngle = sender.doubleValue }
     }
     @objc private func reflectionChanged(_ sender: NSButton) {
         canvasController.updateElement(id: element.id) { ($0 as? DeviceFrameElement)?.showReflection = sender.state == .on }

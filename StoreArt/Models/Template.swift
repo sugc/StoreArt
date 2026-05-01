@@ -5,24 +5,23 @@ import Foundation
 struct Template: Codable {
     var id: UUID
     var name: String
-    var version: String            // "1.0"
-    var targetSizes: [StoreSize]
-    var canvases: [Canvas]         // one canvas per target size
-    var description: String        // optional description
-    var thumbnailPath: String?     // relative path to preview thumbnail
+    var version: String
+    var targetSizes: [String]      // size names (matches StoreSizeConfig.name)
+    var canvases: [Canvas]
+    var description: String
+    var thumbnailPath: String?
 
-    init(name: String, sizes: [StoreSize] = [.iphone67]) {
+    init(name: String, sizes: [StoreSizeConfig] = [ConfigStore.shared.defaultSize]) {
         id = UUID()
         self.name = name
         version = "1.0"
-        targetSizes = sizes
+        targetSizes = sizes.map(\.name)
         canvases = sizes.map { Canvas(storeSize: $0) }
         description = ""
         thumbnailPath = nil
     }
 
-    // Return canvas for a specific size, or nil if not present.
-    func canvas(for size: StoreSize) -> Canvas? {
+    func canvas(for size: StoreSizeConfig) -> Canvas? {
         canvases.first { $0.storeSize == size }
     }
 
@@ -35,7 +34,7 @@ struct Template: Codable {
     }
 }
 
-// MARK: - Template JSON  (file extension: .storeart)
+// MARK: - Template JSON (file extension: .storeart)
 
 extension Template {
     static func load(from url: URL) throws -> Template {
@@ -51,17 +50,17 @@ extension Template {
     }
 }
 
-// MARK: - Built-in sample template
+// MARK: - Built-in sample template (uses first device from config)
 
 extension Template {
     static var sample: Template {
-        var tmpl = Template(name: "蓝色科技风", sizes: [.iphone67, .iphone65])
+        let sizes = Array(ConfigStore.shared.sizes.prefix(2))
+        var tmpl = Template(name: "蓝色科技风", sizes: sizes)
+        let firstModel = ConfigStore.shared.defaultModelName
         for i in tmpl.canvases.indices {
             tmpl.canvases[i].background = .gradient(colors: ["#1A73E8", "#0D47A1"], angle: 135)
 
-            let device = DeviceFrameElement(deviceModel: .iphone15ProMax)
-            device.frameStyle = .perspective3D
-            device.frameColor = .black
+            let device = DeviceFrameElement(modelName: firstModel)
             device.frame = NormalizedRect(x: 0.08, y: 0.10, width: 0.84, height: 0.68)
             device.tiltAngle = 12
             device.elevationAngle = 8
@@ -75,15 +74,6 @@ extension Template {
             title.alignment = .center
             title.frame = NormalizedRect(x: 0.05, y: 0.82, width: 0.90, height: 0.08)
             tmpl.canvases[i].addElement(title)
-
-            let sub = TextElement()
-            sub.text = "副标题描述文案"
-            sub.fontName = "PingFangSC-Regular"
-            sub.fontSize = 0.025
-            sub.colorHex = "#FFFFFFCC"
-            sub.alignment = .center
-            sub.frame = NormalizedRect(x: 0.05, y: 0.90, width: 0.90, height: 0.06)
-            tmpl.canvases[i].addElement(sub)
         }
         return tmpl
     }

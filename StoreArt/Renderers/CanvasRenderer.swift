@@ -1,17 +1,18 @@
 import AppKit
 import CoreGraphics
+import SceneKit
 
 // MARK: - CanvasRenderer
 // Composites all canvas elements into a full-resolution NSImage for export.
 
 class CanvasRenderer {
 
-    private let frame2D = Frame2DRenderer()
     private let frame3D = Frame3DRenderer()
 
     // MARK: - Main render
 
-    func render(canvas: Canvas, pixelSize: CGSize, templateDir: URL?) -> NSImage {
+    func render(canvas: Canvas, pixelSize: CGSize, templateDir: URL?,
+                antialiasingMode: SCNAntialiasingMode = .multisampling4X) -> NSImage {
         let colorSpace = CGColorSpaceCreateDeviceRGB()
         let bitmapInfo = CGBitmapInfo(rawValue: CGImageAlphaInfo.premultipliedLast.rawValue)
         guard let ctx = CGContext(
@@ -45,7 +46,8 @@ class CanvasRenderer {
                 applyRotation(angle: element.rotation, rect: rect, context: ctx)
             }
 
-            drawElement(element, in: rect, canvasSize: pixelSize, templateDir: templateDir, context: ctx)
+            drawElement(element, in: rect, canvasSize: pixelSize, templateDir: templateDir,
+                        antialiasingMode: antialiasingMode, context: ctx)
             ctx.restoreGState()
         }
 
@@ -57,7 +59,7 @@ class CanvasRenderer {
 
     // MARK: - Export
 
-    func exportPNG(canvas: Canvas, size: StoreSize, to url: URL, templateDir: URL?) throws {
+    func exportPNG(canvas: Canvas, size: StoreSizeConfig, to url: URL, templateDir: URL?) throws {
         let img = render(canvas: canvas, pixelSize: size.pixelSize, templateDir: templateDir)
         guard let tiff = img.tiffRepresentation,
               let rep = NSBitmapImageRep(data: tiff),
@@ -70,7 +72,7 @@ class CanvasRenderer {
     func batchExport(canvases: [Canvas], outputDir: URL, templateDir: URL?) throws -> [URL] {
         var results: [URL] = []
         for canvas in canvases {
-            let name = "\(canvas.storeSize.rawValue).png"
+            let name = "\(canvas.storeSize.filenameStem).png"
             let url = outputDir.appendingPathComponent(name)
             try exportPNG(canvas: canvas, size: canvas.storeSize, to: url, templateDir: templateDir)
             results.append(url)
@@ -126,6 +128,7 @@ class CanvasRenderer {
         in rect: CGRect,
         canvasSize: CGSize,
         templateDir: URL?,
+        antialiasingMode: SCNAntialiasingMode,
         context ctx: CGContext
     ) {
         switch element.type {
@@ -139,8 +142,8 @@ class CanvasRenderer {
                 ctx.saveGState()
                 if el.cornerRadius > 0 {
                     let r = min(rect.width, rect.height) * el.cornerRadius
-                    let path = NSBezierPath(roundedRect: rect, xRadius: r, yRadius: r)
-                    ctx.addPath(path.cgPath)
+                    let path = CGPath(roundedRect: rect, cornerWidth: r, cornerHeight: r, transform: nil)
+                    ctx.addPath(path)
                     ctx.clip()
                 }
                 drawCGImage(cg, in: rect, contentMode: el.contentMode, context: ctx)
@@ -148,7 +151,8 @@ class CanvasRenderer {
             }
         case .deviceFrame:
             guard let el = element as? DeviceFrameElement else { return }
-            drawDeviceFrame(el, in: rect, templateDir: templateDir, context: ctx)
+            drawDeviceFrame(el, in: rect, templateDir: templateDir,
+                            antialiasingMode: antialiasingMode, context: ctx)
         }
     }
 
@@ -179,7 +183,8 @@ class CanvasRenderer {
 
     // MARK: - Device frame rendering
 
-    private func drawDeviceFrame(_ el: DeviceFrameElement, in rect: CGRect, templateDir: URL?, context ctx: CGContext) {
+    private func drawDeviceFrame(_ el: DeviceFrameElement, in rect: CGRect, templateDir: URL?,
+                                 antialiasingMode: SCNAntialiasingMode, context ctx: CGContext) {
         let screenImg: NSImage?
         if let path = el.screenImagePath {
             if path.hasPrefix("/") {
@@ -193,29 +198,17 @@ class CanvasRenderer {
             screenImg = nil
         }
 
-        switch el.frameStyle {
-        case .flat2D:
-            frame2D.render(
-                model: el.deviceModel,
-                color: el.frameColor,
-                screenImage: screenImg,
-                showReflection: el.showReflection,
-                showShadow: el.showShadow,
-                in: rect,
-                context: ctx
-            )
-        case .perspective3D:
-            let img3D = frame3D.render(
-                model: el.deviceModel,
-                color: el.frameColor,
-                screenImage: screenImg,
-                tiltAngle: el.tiltAngle,
-                elevationAngle: el.elevationAngle,
-                size: rect.size
-            )
-            if let cg = img3D.cgImage(forProposedRect: nil, context: nil, hints: nil) {
-                ctx.draw(cg, in: rect)
-            }
+        let img3D = frame3D.render(
+            modelName: el.modelName,
+            screenImage: screenImg,
+            tiltAngle: el.tiltAngle,
+            elevationAngle: el.elevationAngle,
+            rollAngle: el.rollAngle,
+            size: rect.size,
+            antialiasingMode: antialiasingMode
+        )
+        if let cg = img3D.cgImage(forProposedRect: nil, context: nil, hints: nil) {
+            ctx.draw(cg, in: rect)
         }
     }
 
@@ -263,7 +256,9 @@ enum RenderError: Error {
 // MARK: - Preview rendering (for CanvasView, lower resolution)
 
 extension CanvasRenderer {
-    func renderPreview(canvas: Canvas, displaySize: CGSize, templateDir: URL?) -> NSImage {
-        render(canvas: canvas, pixelSize: displaySize, templateDir: templateDir)
+    func renderPreview(canvas: Canvas, displaySize: CGSize, templateDir: URL?,
+                       antialiasingMode: SCNAntialiasingMode = .multisampling4X) -> NSImage {
+        render(canvas: canvas, pixelSize: displaySize, templateDir: templateDir,
+               antialiasingMode: antialiasingMode)
     }
 }

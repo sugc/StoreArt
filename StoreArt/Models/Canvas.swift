@@ -65,7 +65,7 @@ struct BackgroundConfig: Codable {
 
 struct Canvas: Codable {
     var id: UUID
-    var storeSize: StoreSize
+    var storeSize: StoreSizeConfig
     var background: BackgroundConfig
     var elementWrappers: [CanvasElementWrapper]
 
@@ -74,15 +74,33 @@ struct Canvas: Codable {
         set { elementWrappers = newValue.map { CanvasElementWrapper($0) } }
     }
 
-    init(storeSize: StoreSize = .iphone67) {
+    init(storeSize: StoreSizeConfig = ConfigStore.shared.defaultSize) {
         id = UUID()
         self.storeSize = storeSize
         background = BackgroundConfig()
         elementWrappers = []
     }
 
+    // Encode storeSize as its name string for compact JSON.
     private enum CodingKeys: String, CodingKey {
         case id, storeSize, background, elementWrappers = "elements"
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(UUID.self, forKey: .id)
+        let sizeName = try c.decode(String.self, forKey: .storeSize)
+        storeSize = ConfigStore.shared.size(named: sizeName) ?? ConfigStore.shared.defaultSize
+        background = try c.decode(BackgroundConfig.self, forKey: .background)
+        elementWrappers = try c.decode([CanvasElementWrapper].self, forKey: .elementWrappers)
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(id,              forKey: .id)
+        try c.encode(storeSize.name,  forKey: .storeSize)
+        try c.encode(background,      forKey: .background)
+        try c.encode(elementWrappers, forKey: .elementWrappers)
     }
 }
 

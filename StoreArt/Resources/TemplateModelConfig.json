@@ -1,0 +1,85 @@
+ [
+    {
+        "name":"empty",
+        "sampleImage":"",
+        "processorModels":[
+            {
+                "sceneModel":{
+                    "backGoundColor":"#aaFFFFFF",
+                    "eulerAngle":[0.0,0.0,0.0],
+                    "scale":[1.0,1.0,1.0],
+                    "tranlate":[0.0,0.0,0.0]
+                },
+                
+                "textModels":[
+                    {
+                        "text":"Welcome to My App",
+                        "fontName":"",
+                        "fontSize":18,
+                        "textColor":"#00000000",
+                        "centerPosition":[0.5,0.9],
+                        "angle":0
+                    }
+                ]
+            },
+            {
+                "sceneModel":{
+                    "backGoundColor":"#aaFFFFFF",
+                    "eulerAngle":[0.0,0.0,0.0],
+                    "scale":[1.0,1.0,1.0],
+                    "tranlate":[0.0,0.0,0.0]
+                },
+                
+                "textModels":[
+                    {
+                        "text":"Welcome to My App",
+                        "fontName":"",
+                        "fontSize":18,
+                        "textColor":"#00000000",
+                        "centerPosition":[0.5,0.9],
+                        "angle":0
+                    }
+                ],
+                
+                "imageModles":[
+                    {
+                        "imageName":"",
+                        "centerPosition":[0.5,0.1],
+                        "angle":0
+                    }
+                ]
+            }
+        ]
+    },
+    
+    {
+        "name":"simple",
+        "sampleImage":"",
+        "processorModels":[
+            {
+                "sceneModel":{
+                    "backGoundColor":"#00000000",
+                    "eulerAngle":[0.0,0.0,0.0],
+                    "scale":[1.0,1.0,1.0],
+                    "tranlate":[0.0,0.0,0.0]
+                },
+                
+                "textModels":[
+                    {
+                        "text":"Welcome to My App",
+                        "fontName":"",
+                        "fontSize":18,
+                        "textColor":"#00000000",
+                        "centerPosition":[0.5,0.1],
+                        "angle":0
+                    }
+                ]
+            }
+           
+        ]
+       
+
+    }
+    
+]
+

@@ -1,0 +1,27 @@
+
+[
+    {
+        "name":"6.5 inch iPhone(1242x2688)",
+        "width":1242,
+        "height":2688,
+        "modelIndentifier":"6.5inch"
+    },
+    {
+        "name":"5.5 inch iPhone(1242x2208)",
+        "width":1242,
+        "height":2208,
+        "modelIndentifier":"5.5inch"
+    },
+    {
+        "name":"iPad Pro(2048x2732)",
+        "width":2048,
+        "height":2732,
+        "modelIndentifier":"iPad"
+    },
+    {
+        "name":"Mac(2560x1600)",
+        "width":2560,
+        "height":1600,
+        "modelIndentifier":"Mac"
+    }
+]
