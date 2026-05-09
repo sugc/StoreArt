@@ -3,23 +3,33 @@ import SceneKit
 import Metal
 
 // MARK: - Frame3DRenderer
-// Renders device frames using USDZ models loaded from Resources/.
+// Two independent SCNRenderer instances so fast (.none) renders never queue behind quality renders.
 
 class Frame3DRenderer {
 
-    // SCNRenderer must always be used on the same thread it was created on.
-    // A dedicated serial queue owns both the renderer instance and all snapshot calls.
+    // Quality renderer: MSAA + 2x supersampling, lower GCD priority
     private let renderQueue = DispatchQueue(label: "com.storeart.scnrender", qos: .userInitiated)
     private var _renderer: SCNRenderer?
+    private var nodeCache: [String: SCNNode] = [:]  // owned by renderQueue
 
-    // Centered+scaled device nodes keyed by modelName
-    private var nodeCache: [String: SCNNode] = [:]
+    // Fast renderer: no AA, no supersampling; separate queue so it never waits on quality renders
+    private let fastRenderQueue = DispatchQueue(label: "com.storeart.scnrender.fast", qos: .userInteractive)
+    private var _fastRenderer: SCNRenderer?
+    private var fastNodeCache: [String: SCNNode] = [:]  // owned by fastRenderQueue
 
     private func getRenderer() -> SCNRenderer {
         if let r = _renderer { return r }
         let r = SCNRenderer(device: MTLCreateSystemDefaultDevice(), options: nil)
         r.autoenablesDefaultLighting = false
         _renderer = r
+        return r
+    }
+
+    private func getFastRenderer() -> SCNRenderer {
+        if let r = _fastRenderer { return r }
+        let r = SCNRenderer(device: MTLCreateSystemDefaultDevice(), options: nil)
+        r.autoenablesDefaultLighting = false
+        _fastRenderer = r
         return r
     }
 
@@ -34,19 +44,52 @@ class Frame3DRenderer {
         size: CGSize,
         antialiasingMode: SCNAntialiasingMode = .multisampling4X
     ) -> NSImage {
-        renderQueue.sync {
-            let r = getRenderer()
-            let scene = buildScene(modelName: modelName, screenImage: screenImage,
-                                   tiltAngle: tiltAngle, elevationAngle: elevationAngle,
-                                   rollAngle: rollAngle)
-            r.scene = scene
-            return r.snapshot(atTime: 0, with: size, antialiasingMode: antialiasingMode)
+        if antialiasingMode == .none {
+            // Fast path: dedicated renderer + queue, no supersampling
+            return fastRenderQueue.sync {
+                if fastNodeCache[modelName] == nil {
+                    fastNodeCache[modelName] = loadDeviceNode(modelName: modelName)
+                }
+                let scene = buildScene(
+                    cachedNode: fastNodeCache[modelName],
+                    modelName: modelName, screenImage: screenImage,
+                    tiltAngle: tiltAngle, elevationAngle: elevationAngle, rollAngle: rollAngle
+                )
+                getFastRenderer().scene = scene
+                return getFastRenderer().snapshot(atTime: 0, with: size, antialiasingMode: .none)
+            }
+        } else {
+            // Quality path: 2x supersampling + MSAA
+            return renderQueue.sync {
+                if nodeCache[modelName] == nil {
+                    nodeCache[modelName] = loadDeviceNode(modelName: modelName)
+                }
+                let scene = buildScene(
+                    cachedNode: nodeCache[modelName],
+                    modelName: modelName, screenImage: screenImage,
+                    tiltAngle: tiltAngle, elevationAngle: elevationAngle, rollAngle: rollAngle
+                )
+                let r = getRenderer()
+                r.scene = scene
+                let maxDim = max(size.width, size.height)
+                let superscale: CGFloat = maxDim < 1200 ? 2.0 : 1.0
+                let renderSize = CGSize(width: size.width * superscale, height: size.height * superscale)
+                let snapshot = r.snapshot(atTime: 0, with: renderSize, antialiasingMode: antialiasingMode)
+                guard superscale > 1.0 else { return snapshot }
+                let result = NSImage(size: size)
+                result.lockFocus()
+                NSGraphicsContext.current?.imageInterpolation = .high
+                snapshot.draw(in: NSRect(origin: .zero, size: size))
+                result.unlockFocus()
+                return result
+            }
         }
     }
 
     // MARK: - Scene assembly
 
     private func buildScene(
+        cachedNode: SCNNode?,
         modelName: String,
         screenImage: NSImage?,
         tiltAngle: Double,
@@ -56,28 +99,31 @@ class Frame3DRenderer {
         let scene = SCNScene()
         scene.background.contents = NSColor.clear
 
-        if let deviceNode = cachedDeviceNode(modelName: modelName) {
+        // Studio IBL: soft neutral environment prevents hard specular at any rotation angle.
+        // Directional lights still provide shape/depth; env handles ambient fill.
+        scene.lightingEnvironment.contents = makeStudioEnvironment()
+        scene.lightingEnvironment.intensity = 1.2
+
+        if let deviceNode = cachedNode {
             let workingNode = deviceNode.clone()
             if let img = screenImage {
                 applyScreenTexture(img, to: workingNode,
                                    entry: ConfigStore.shared.deviceEntry(forModelName: modelName))
             }
-
             let rotationNode = SCNNode()
             let tiltRad = Float(tiltAngle  * .pi / 180)
-            let elevRad = Float(elevationAngle * .pi / 180)
-            let rollRad = Float(rollAngle  * .pi / 180)
+            let elevRad  = Float(elevationAngle * .pi / 180)
+            let rollRad  = Float(rollAngle  * .pi / 180)
             rotationNode.eulerAngles = SCNVector3(-elevRad, tiltRad, rollRad)
             rotationNode.addChildNode(workingNode)
             scene.rootNode.addChildNode(rotationNode)
         } else {
-            // Placeholder box when USDZ is unavailable
             let box = SCNBox(width: 1, height: 2, length: 0.1, chamferRadius: 0.1)
             box.firstMaterial = makeMaterial(diffuse: NSColor.darkGray, roughness: 0.5, metalness: 0.3)
             let placeholder = SCNNode(geometry: box)
             let tiltRad = Float(tiltAngle  * .pi / 180)
-            let elevRad = Float(elevationAngle * .pi / 180)
-            let rollRad = Float(rollAngle  * .pi / 180)
+            let elevRad  = Float(elevationAngle * .pi / 180)
+            let rollRad  = Float(rollAngle  * .pi / 180)
             placeholder.eulerAngles = SCNVector3(-elevRad, tiltRad, rollRad)
             scene.rootNode.addChildNode(placeholder)
         }
@@ -94,11 +140,9 @@ class Frame3DRenderer {
         return scene
     }
 
-    // MARK: - USDZ node cache
+    // MARK: - Device node loading (called inside a render queue's sync block)
 
-    private func cachedDeviceNode(modelName: String) -> SCNNode? {
-        if let cached = nodeCache[modelName] { return cached }
-
+    private func loadDeviceNode(modelName: String) -> SCNNode? {
         guard let entry = ConfigStore.shared.deviceEntry(forModelName: modelName),
               let url = entry.usdzURL,
               let usdzScene = try? SCNScene(url: url,
@@ -111,7 +155,6 @@ class Frame3DRenderer {
         }
         guard !contentNode.childNodes.isEmpty else { return nil }
 
-        // Auto-scale to ~2.0 units tall
         let (bMin, bMax) = contentNode.boundingBox
         let modelHeight = Float(bMax.y - bMin.y)
         let modelWidth  = Float(bMax.x - bMin.x)
@@ -119,14 +162,57 @@ class Frame3DRenderer {
         let scale = Float(2.0) / maxDim
         contentNode.scale = SCNVector3(scale, scale, scale)
 
-        // Center
         let cx = (Float(bMin.x) + Float(bMax.x)) / 2 * scale
         let cy = (Float(bMin.y) + Float(bMax.y)) / 2 * scale
         let cz = (Float(bMin.z) + Float(bMax.z)) / 2 * scale
         contentNode.position = SCNVector3(-cx, -cy, -cz)
 
-        nodeCache[modelName] = contentNode
+        // Clamp scalar PBR roughness so metallic surfaces don't become mirror-like
+        softenSpecular(in: contentNode)
         return contentNode
+    }
+
+    // MARK: - Studio environment
+
+    // Equirectangular gradient simulating a neutral photo-studio backdrop:
+    // bright overhead area, dark floor — gives smooth reflections without hard hotspots.
+    private func makeStudioEnvironment() -> NSImage {
+        let w = 512, h = 256
+        let image = NSImage(size: CGSize(width: w, height: h))
+        image.lockFocus()
+        defer { image.unlockFocus() }
+        guard let ctx = NSGraphicsContext.current?.cgContext else { return image }
+        let colorSpace = CGColorSpaceCreateDeviceRGB()
+        // Top (sky/overhead): light warm-white  →  bottom (floor): near-black
+        let colors = [NSColor(white: 0.88, alpha: 1).cgColor,
+                      NSColor(white: 0.55, alpha: 1).cgColor,
+                      NSColor(white: 0.08, alpha: 1).cgColor] as CFArray
+        let stops: [CGFloat] = [0, 0.45, 1.0]
+        guard let gradient = CGGradient(colorsSpace: colorSpace, colors: colors, locations: stops)
+        else { return image }
+        ctx.drawLinearGradient(gradient,
+                               start: CGPoint(x: 0, y: CGFloat(h)),
+                               end:   CGPoint(x: 0, y: 0),
+                               options: [.drawsBeforeStartLocation, .drawsAfterEndLocation])
+        return image
+    }
+
+    // Clamp scalar roughness on PBR materials so they don't produce mirror-like glare.
+    // Texture-based roughness is left intact; the IBL environment handles those cases.
+    private func softenSpecular(in node: SCNNode) {
+        node.enumerateChildNodes { child, _ in
+            guard let geo = child.geometry else { return }
+            for mat in geo.materials {
+                guard mat.lightingModel == .physicallyBased else { continue }
+                guard mat.name?.contains("ScreenImage") != true else { continue }
+                if let n = mat.roughness.contents as? NSNumber {
+                    let clamped = max(CGFloat(truncating: n), 0.28)
+                    if clamped != CGFloat(truncating: n) { mat.roughness.contents = clamped }
+                } else if mat.roughness.contents == nil {
+                    mat.roughness.contents = CGFloat(0.28)
+                }
+            }
+        }
     }
 
     // MARK: - Screen texture
@@ -177,14 +263,12 @@ class Frame3DRenderer {
     private func makeKeyLight() -> SCNNode {
         let light = SCNLight()
         light.type = .directional
-        light.intensity = 1000
-        light.castsShadow = true
-        light.shadowRadius = 4
-        light.shadowSampleCount = 16
+        light.intensity = 500         // reduced: IBL now handles ambient fill
+        light.castsShadow = false     // no value on transparent background
         light.color = NSColor(white: 1.0, alpha: 1)
         let node = SCNNode()
         node.light = light
-        node.position = SCNVector3(3, 4, 5)
+        node.position = SCNVector3(1, 6, 3)   // more overhead → less camera-facing specular
         node.look(at: SCNVector3(0, 0, 0))
         return node
     }
@@ -192,7 +276,7 @@ class Frame3DRenderer {
     private func makeFillLight() -> SCNNode {
         let light = SCNLight()
         light.type = .directional
-        light.intensity = 300
+        light.intensity = 150
         light.color = NSColor(red: 0.8, green: 0.85, blue: 1.0, alpha: 1)
         let node = SCNNode()
         node.light = light
@@ -204,7 +288,7 @@ class Frame3DRenderer {
     private func makeRimLight() -> SCNNode {
         let light = SCNLight()
         light.type = .directional
-        light.intensity = 200
+        light.intensity = 80
         light.color = NSColor(white: 0.9, alpha: 1)
         let node = SCNNode()
         node.light = light

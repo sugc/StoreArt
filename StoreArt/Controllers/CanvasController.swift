@@ -307,6 +307,27 @@ class CanvasController: NSObject {
 
     func broadcastChange() { notifyCanvasChanged() }
 
+    func moveElementDirect(id: UUID, deltaX: Double, deltaY: Double) {
+        guard let idx = canvas.elementWrappers.firstIndex(where: { $0.element.id == id }) else { return }
+        canvas.elementWrappers[idx].element.frame.x += deltaX
+        canvas.elementWrappers[idx].element.frame.y += deltaY
+    }
+
+    func resizeElementDirect(id: UUID, handlePosition: HandlePosition, deltaX: Double, deltaY: Double) {
+        guard let idx = canvas.elementWrappers.firstIndex(where: { $0.element.id == id }) else { return }
+        let el = canvas.elementWrappers[idx].element
+        if handlePosition.affectsLeft {
+            el.frame.x += deltaX
+            el.frame.width = max(0.02, el.frame.width - deltaX)
+        }
+        if handlePosition.affectsRight  { el.frame.width  = max(0.02, el.frame.width  + deltaX) }
+        if handlePosition.affectsTop {
+            el.frame.y += deltaY
+            el.frame.height = max(0.02, el.frame.height - deltaY)
+        }
+        if handlePosition.affectsBottom { el.frame.height = max(0.02, el.frame.height + deltaY) }
+    }
+
     func loadTemplate(_ template: Template, templateDir: URL?) {
         recordUndo("导入模板")
         templateDirectory = templateDir

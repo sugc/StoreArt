@@ -17,9 +17,10 @@ class CanvasCardView: NSView {
 
     // Advances on every state change so a completing render can detect staleness.
     private var renderToken = 0
-    // Throttle: only one background render in flight at a time.
-    private var isRendering = false
-    private var lastBoundsSize: CGSize = .zero
+    // Fast render in flight flag (separate from quality)
+    private var fastInFlight = false
+    // Debounced quality render work item
+    private var qualityWorkItem: DispatchWorkItem?
 
     init(canvasController: CanvasController, index: Int) {
         self.canvasController = canvasController
@@ -104,27 +105,62 @@ class CanvasCardView: NSView {
 
     override func layout() {
         super.layout()
-        if bounds.size != lastBoundsSize, bounds.size != .zero {
-            lastBoundsSize = bounds.size
-            scheduleRender()
-        }
+        scheduleRender(antialiasingMode: .none)
     }
 
-    func triggerRerender() { scheduleRender() }
+    func triggerRerender() { scheduleRender(antialiasingMode: .none) }
 
-    // MARK: - Throttled rendering
+    // MARK: - Two-track async render
 
     private func scheduleRender(antialiasingMode: SCNAntialiasingMode = .multisampling4X) {
         guard bounds.size.width > 0, bounds.size.height > 0 else { return }
         renderToken &+= 1
-        // If a render is already running, let it finish; it will detect the stale token
-        // and fire one more pass automatically.
-        guard !isRendering else { return }
-        executeRender(antialiasingMode: antialiasingMode)
+        if antialiasingMode == .none {
+            // Interaction: cancel pending quality, start/continue fast track
+            qualityWorkItem?.cancel()
+            qualityWorkItem = nil
+            guard !fastInFlight else { return }
+            executeFastRender()
+        } else {
+            guard !fastInFlight else { return }
+            executeFastRender()
+        }
     }
 
-    private func executeRender(antialiasingMode: SCNAntialiasingMode) {
-        isRendering = true
+    private func executeFastRender() {
+        fastInFlight = true
+        let token = renderToken
+        let canvas = canvasController.canvases.indices.contains(index)
+            ? canvasController.canvases[index]
+            : canvasController.canvas
+        let displaySize = bounds.size
+        let templateDir = canvasController.templateDirectory
+
+        DispatchQueue.global(qos: .userInteractive).async { [weak self] in
+            guard let self else { return }
+            let image = self.renderer.renderPreview(canvas: canvas, displaySize: displaySize,
+                                                    templateDir: templateDir,
+                                                    antialiasingMode: .none)
+            DispatchQueue.main.async { [weak self] in
+                guard let self else { return }
+                self.fastInFlight = false
+                self.imageView.image = image
+
+                if self.renderToken != token {
+                    // More events during render; continue fast chain
+                    self.executeFastRender()
+                } else {
+                    // Settled: queue one quality pass
+                    let item = DispatchWorkItem { [weak self] in self?.executeQualityRender() }
+                    self.qualityWorkItem = item
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.12, execute: item)
+                }
+            }
+        }
+    }
+
+    private func executeQualityRender() {
+        qualityWorkItem = nil
         let token = renderToken
         let canvas = canvasController.canvases.indices.contains(index)
             ? canvasController.canvases[index]
@@ -136,16 +172,12 @@ class CanvasCardView: NSView {
             guard let self else { return }
             let image = self.renderer.renderPreview(canvas: canvas, displaySize: displaySize,
                                                     templateDir: templateDir,
-                                                    antialiasingMode: antialiasingMode)
+                                                    antialiasingMode: .multisampling4X)
             DispatchQueue.main.async { [weak self] in
                 guard let self else { return }
-                self.isRendering = false
-                if self.renderToken != token {
-                    // State changed during the render; do one final high-quality pass.
-                    self.executeRender(antialiasingMode: .multisampling4X)
-                } else {
-                    self.imageView.image = image
-                }
+                // Discard if any new event fired while quality render was running
+                guard self.renderToken == token else { return }
+                self.imageView.image = image
             }
         }
     }
